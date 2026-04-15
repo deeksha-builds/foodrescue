@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GW Food Map</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f5f5f5;
+    }
+    header {
+      background: #002855;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+    .container {
+      padding: 20px;
+      max-width: 800px;
+      margin: auto;
+    }
+    form {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 5px 0;
+    }
+    button {
+      background: #0073e6;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    .card {
+      background: white;
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>GW Excess Food Map</h1>
+  <p>Find free food on campus in real time</p>
+</header>
+
+<div class="container">
+
+  <form id="foodForm">
+    <h3>Post Available Food</h3>
+    <input type="text" id="title" placeholder="Food (e.g. Pizza, Sandwiches)" required>
+    <input type="text" id="location" placeholder="Location (e.g. USC Room 301)" required>
+    <input type="text" id="quantity" placeholder="Quantity (e.g. 10 servings)" required>
+    <button type="submit">Post Food</button>
+  </form>
+
+  <h3>Available Food</h3>
+  <div id="foodList"></div>
+
+</div>
+
+<script>
+  const form = document.getElementById('foodForm');
+  const foodList = document.getElementById('foodList');
+
+  function loadFood() {
+    const items = JSON.parse(localStorage.getItem('foodItems')) || [];
+    foodList.innerHTML = '';
+
+    items.reverse().forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.innerHTML = `
+        <strong>${item.title}</strong><br>
+        Location: ${item.location}<br>
+        Quantity: ${item.quantity}<br>
+        <small>${new Date(item.time).toLocaleString()}</small>
+      `;
+      foodList.appendChild(div);
+    });
+  }
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const newItem = {
+      title: document.getElementById('title').value,
+      location: document.getElementById('location').value,
+      quantity: document.getElementById('quantity').value,
+      time: Date.now()
+    };
+
+    const items = JSON.parse(localStorage.getItem('foodItems')) || [];
+    items.push(newItem);
+    localStorage.setItem('foodItems', JSON.stringify(items));
+
+    form.reset();
+    loadFood();
+  });
+
+  loadFood();
+</script>
+
+</body>
+</html>
